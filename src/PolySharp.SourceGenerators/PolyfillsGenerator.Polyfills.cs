@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -28,7 +29,13 @@ partial class PolyfillsGenerator
     /// <summary>
     /// The mapping of fully qualified type names to embedded resource names.
     /// </summary>
-    public static readonly ImmutableDictionary<string, string> FullyQualifiedTypeNamesToResourceNames = ImmutableDictionary.CreateRange(
+    /// <remarks>
+    /// This is sorted because its enumeration order determines the order in which polyfills are emitted, which has to be the
+    /// same across compiler processes for builds to be deterministic. Unordered collections don't guarantee that, as string
+    /// hash codes are randomized per process.
+    /// </remarks>
+    public static readonly ImmutableSortedDictionary<string, string> FullyQualifiedTypeNamesToResourceNames = ImmutableSortedDictionary.CreateRange(
+        StringComparer.Ordinal,
         from string resourceName in typeof(PolyfillsGenerator).Assembly.GetManifestResourceNames()
         select new KeyValuePair<string, string>(Regex.Match(resourceName, EmbeddedResourceNameToFullyQualifiedTypeNameRegex).Groups[1].Value, resourceName));
 

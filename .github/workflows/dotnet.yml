@@ -58,6 +58,8 @@ jobs:
         dotnet-version: 10.0.x
     - name: Run unit tests
       run: dotnet test -c Release
+    - name: Verify deterministic builds
+      run: .\tests\Test-Determinism.ps1
 
   # Build the .msbuildproj projects to generate all the NuGet packages
   build-packages:
